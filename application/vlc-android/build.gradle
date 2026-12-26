@@ -10,6 +10,11 @@ def build_revision = providers.exec {
     commandLine('git', 'rev-parse', '--short', 'HEAD')
 }.standardOutput.asText.get().trim()
 
+// Shown in the About screen. The build scripts set apkName, as the final APK name is not known here.
+def apkName = { buildType ->
+    project.findProperty('apkName') ?: "${rootProject.ext.versionName}-${buildType}-${build_revision}"
+}
+
 android {
 
     dataBinding {
@@ -27,8 +32,6 @@ android {
         resValue "string", "build_time", buildTime(project)
         resValue "string", "build_host", hostName(project)
         resValue "string", "build_revision", build_revision
-        // Set by the release script, as the final APK name is not known here
-        resValue "string", "build_apk_name", project.findProperty('apkName') ?: "${rootProject.ext.versionName}-${build_revision}"
         resValue "string", "changelog", changelog()
         resValue "string", "dav1d_version", dav1dVersion()
         resValue 'string', 'tv_provider_authority', "${rootProject.ext.appId}.tv"
@@ -72,10 +75,12 @@ android {
         release {
             proguardFile 'proguard.cfg'
             buildConfigField "boolean", "BETA", isBeta()
+            resValue "string", "build_apk_name", apkName('release')
             resValue 'string', 'benchmark_package_name', 'org.videolan.vlcbenchmark'
         }
         debug {
             buildConfigField "boolean", "BETA", "false"
+            resValue "string", "build_apk_name", apkName('debug')
             resValue 'string', 'benchmark_package_name', 'org.videolan.vlcbenchmark.debug'
             buildConfigField "String", "APP_ID", "\"${rootProject.ext.appId}.debug\""
             resValue 'string', 'tv_provider_authority', "${rootProject.ext.appId}.debug.tv"
@@ -92,6 +97,7 @@ android {
         }
         dev {
             initWith debug
+            resValue "string", "build_apk_name", apkName('dev')
             matchingFallbacks = ['debug']
         }
     }
