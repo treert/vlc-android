@@ -1100,6 +1100,8 @@
     <string name="remove_from_history">Remove from history</string>
     <string name="prefersmbv1">Prefer SMB 1</string>
     <string name="prefersmbv1_summary">Uncheck this setting if you have some difficulties browsing your SMB server</string>
+    <string name="smb_skip_v1_unreachable">Fail faster when the SMB server is unreachable</string>
+    <string name="smb_skip_v1_unreachable_summary">Don\'t try again with SMB 1 when the server can\'t be found on the network, e.g. when it is asleep</string>
     <string name="apply_to_all">Apply to all videos</string>
     <string name="audio_delay_global">Audio delay set to %s ms for all videos</string>
     <string name="audio_delay_bt">Audio delay set to %s ms for the bluetooth device</string>

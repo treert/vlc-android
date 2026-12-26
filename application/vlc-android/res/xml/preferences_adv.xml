@@ -25,6 +25,13 @@
             android:summary="@string/prefersmbv1_summary"
             android:title="@string/prefersmbv1"/>
 
+    <CheckBoxPreference
+            app:singleLineTitle="false"
+            android:defaultValue="true"
+            android:key="smb_skip_v1_unreachable"
+            android:summary="@string/smb_skip_v1_unreachable_summary"
+            android:title="@string/smb_skip_v1_unreachable"/>
+
     <EditTextPreference
             android:defaultValue=""
             android:inputType="textMultiLine"

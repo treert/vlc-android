@@ -52,6 +52,7 @@ import org.videolan.tools.KEY_NETWORK_CACHING_VALUE
 import org.videolan.tools.KEY_OPENGL
 import org.videolan.tools.KEY_PREFERRED_RESOLUTION
 import org.videolan.tools.KEY_PREFER_SMBV1
+import org.videolan.tools.KEY_SMB_SKIP_V1_UNREACHABLE
 import org.videolan.tools.KEY_SUBTITLES_AUTOLOAD
 import org.videolan.tools.KEY_SUBTITLES_BACKGROUND
 import org.videolan.tools.KEY_SUBTITLES_BACKGROUND_COLOR
@@ -219,6 +220,9 @@ object VLCOptions {
             }
             if (pref.getBoolean(KEY_PREFER_SMBV1, false))
                 options.add("--smb-force-v1")
+            // The official libvlc doesn't know this option and would fail to start
+            if (BuildConfig.LOCAL_LIBVLC && pref.getBoolean(KEY_SMB_SKIP_V1_UNREACHABLE, true))
+                options.add("--smb-skip-v1-unreachable")
             if (!Settings.showTvUi) {
                 //Ambisonic
                 val hstfDir = context.getDir("vlc", Context.MODE_PRIVATE)

@@ -16,6 +16,8 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "APP_ID", "\"${rootProject.ext.appId}\""
         buildConfigField 'String', 'VLC_OPEN_SUBTITLES_API_KEY', "\"${getOSApiKey(project)}\""
+        // True for the build types that use project(':libvlcjni:libvlc')
+        buildConfigField "boolean", "LOCAL_LIBVLC", "false"
         vectorDrawables.useSupportLibrary = true
     }
     
@@ -23,16 +25,19 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "LOCAL_LIBVLC", "true"
         }
         debug {
             buildConfigField "String", "APP_ID", "\"${rootProject.ext.appId}.debug\""
         }
         dev {
             initWith debug
+            buildConfigField "boolean", "LOCAL_LIBVLC", "true"
             matchingFallbacks = ['debug']
         }
         vlcBundle {
             initWith release
+            buildConfigField "boolean", "LOCAL_LIBVLC", "false"
             matchingFallbacks = ['release']
         }
 
