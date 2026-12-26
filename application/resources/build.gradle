@@ -48,6 +48,10 @@ android {
     sourceSets.dev {
         res.srcDirs = ['flavors/debug/res']
     }
+    // MyVLC uses the debug launcher icon everywhere
+    sourceSets.release {
+        res.srcDirs = ['flavors/debug/res']
+    }
     namespace = 'org.videolan.resources'
     buildFeatures {
         buildConfig = true
