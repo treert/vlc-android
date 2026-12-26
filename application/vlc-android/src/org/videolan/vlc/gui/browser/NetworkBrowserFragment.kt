@@ -69,6 +69,7 @@ class NetworkBrowserFragment : BaseBrowserFragment(), IDialogManager {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (isRootDirectory) swipeRefreshLayout.isEnabled = false
+        viewModel.loading.observe(viewLifecycleOwner) { if (it) viewModel.browsingFailed = false }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -126,11 +127,18 @@ class NetworkBrowserFragment : BaseBrowserFragment(), IDialogManager {
     override fun dialogCanceled(dialog: Dialog?) {
         when(dialog) {
             is Dialog.LoginDialog -> goBack()
-            is Dialog.ErrorMessage -> {
-               view?.let { Snackbar.make(it, "${dialog.title}: ${dialog.text}", Snackbar.LENGTH_LONG).show() }
-               goBack()
-            }
+            is Dialog.ErrorMessage -> onBrowsingError()
         }
+    }
+
+    private fun onBrowsingError() {
+        // Several errors can be sent for the same failure. Also ignore the ones not related to browsing (playback)
+        if (isRootDirectory || viewModel.browsingFailed || (viewModel.loading.value != true && !viewModel.isEmpty())) return
+        viewModel.browsingFailed = true
+        if (requireActivity().supportFragmentManager.backStackEntryCount > 0) {
+            view?.let { Snackbar.make(it, R.string.network_browse_failed, Snackbar.LENGTH_LONG).show() }
+            goBack()
+        } else updateEmptyView()
     }
 
     override fun onCtxAction(position: Int, option: ContextOption) {
@@ -168,7 +176,7 @@ class NetworkBrowserFragment : BaseBrowserFragment(), IDialogManager {
                         }
                     } else {
                         binding.emptyLoading.state = EmptyLoadingState.EMPTY
-                        binding.emptyLoading.emptyText = getString(R.string.network_empty)
+                        binding.emptyLoading.emptyText = getString(if (viewModel.browsingFailed) R.string.network_browse_failed else R.string.network_empty)
                     }
                     binding.networkList.visibility = View.GONE
                     scheduler.startAction(MSG_HIDE_LOADING)

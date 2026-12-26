@@ -139,7 +139,11 @@ class SecondaryActivity : ContentActivity(), IDialogManager {
         startActivity(Intent(DialogActivity.KEY_DIALOG, null, this, DialogActivity::class.java))
     }
 
-    override fun dialogCanceled(dialog: Dialog?) {}
+    override fun dialogCanceled(dialog: Dialog?) {
+        // Only one observer receives the dialog events, so forward the errors to the displayed fragment
+        if (dialog is Dialog.ErrorMessage)
+            (supportFragmentManager.findFragmentById(R.id.fragment_placeholder) as? IDialogManager)?.dialogCanceled(dialog)
+    }
 
     override fun onResume() {
         if (!intent.getBooleanExtra(KEY_ANIMATED, false)) overridePendingTransition(0, 0)

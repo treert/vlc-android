@@ -77,6 +77,9 @@ open class BrowserModel(
 
     override val loading = provider.loading
 
+    /** true when the last browsing of [url] ended with an error */
+    var browsingFailed = false
+
     override fun refresh() = provider.refresh()
     fun refreshMW() = provider.refresh()
 

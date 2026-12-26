@@ -665,6 +665,7 @@
     <string name="spu_delay">Subtitle delay</string>
     <string name="network_shares_discovery">Looking for network shares</string>
     <string name="network_empty">This directory is empty.</string>
+    <string name="network_browse_failed">Unable to open this location. Check that the device is awake and connected to the network.</string>
     <string name="network_connection_needed">No connection to local network.</string>
     <string name="network_disabled">Network browsing disabled</string>
     <string name="browse_network">Browse network</string>
