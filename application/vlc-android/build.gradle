@@ -158,10 +158,11 @@ dependencies {
     devApi project(':medialibrary')
     debugApi "org.videolan.android:libvlc-all:$rootProject.ext.libvlcVersion"
     debugApi "org.videolan.android:medialibrary-all:$rootProject.ext.medialibraryVersion"
-    releaseApi "org.videolan.android:libvlc-all:$rootProject.ext.libvlcVersion"
-    releaseApi "org.videolan.android:medialibrary-all:$rootProject.ext.medialibraryVersion"
-    signedReleaseApi "org.videolan.android:libvlc-all:$rootProject.ext.libvlcVersion"
-    signedReleaseApi "org.videolan.android:medialibrary-all:$rootProject.ext.medialibraryVersion"
+    // Release builds must ship our patched libvlc, not the official one from Maven
+    releaseApi project(':libvlcjni:libvlc')
+    releaseApi project(':medialibrary')
+    signedReleaseApi project(':libvlcjni:libvlc')
+    signedReleaseApi project(':medialibrary')
     api project(':application:tools')
     api project(':application:resources')
     api project(':application:mediadb')
