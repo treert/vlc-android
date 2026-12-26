@@ -258,7 +258,7 @@ static def buildTime(project) {
         }
         return code.toString()
     }
-    return new Date().format("yyyy-MM-dd", TimeZone.getTimeZone("UTC"))
+    return new Date().format("yyyy-MM-dd")
 }
 
 static def hostName(project) {
