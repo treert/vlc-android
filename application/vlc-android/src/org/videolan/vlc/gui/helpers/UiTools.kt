@@ -144,7 +144,6 @@ import org.videolan.tools.dp
 import org.videolan.tools.isStarted
 import org.videolan.tools.putSingle
 import org.videolan.tools.setGone
-import org.videolan.vlc.BuildConfig.VLC_VERSION_NAME
 import org.videolan.vlc.MediaParsingService
 import org.videolan.vlc.R
 import org.videolan.vlc.StartActivity
@@ -479,7 +478,7 @@ object UiTools {
     fun fillAboutView(activity: FragmentActivity, v: View) {
         val builddate = v.context.getString(R.string.build_time)
         val appVersion = v.findViewById<TextView>(R.id.app_version)
-        appVersion.text = VLC_VERSION_NAME
+        appVersion.text = v.context.getString(R.string.build_apk_name)
         val appVersionDate = v.findViewById<TextView>(R.id.app_version_date)
         appVersionDate.text = builddate
         v.findViewById<View>(R.id.sliding_tabs).setGone()

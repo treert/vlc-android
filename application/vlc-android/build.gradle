@@ -27,6 +27,8 @@ android {
         resValue "string", "build_time", buildTime(project)
         resValue "string", "build_host", hostName(project)
         resValue "string", "build_revision", build_revision
+        // Set by the release script, as the final APK name is not known here
+        resValue "string", "build_apk_name", project.findProperty('apkName') ?: "${rootProject.ext.versionName}-${build_revision}"
         resValue "string", "changelog", changelog()
         resValue "string", "dav1d_version", dav1dVersion()
         resValue 'string', 'tv_provider_authority', "${rootProject.ext.appId}.tv"
