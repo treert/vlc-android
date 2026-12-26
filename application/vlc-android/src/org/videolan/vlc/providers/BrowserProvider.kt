@@ -21,6 +21,7 @@
 package org.videolan.vlc.providers
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
@@ -193,7 +194,7 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     protected open suspend fun browseImpl(url: String? = null) {
         if (url == null) coroutineScope {
-            discoveryJob = launch(coroutineContextProvider.Main) { filesFlow(url).collect { findMedia(it)?.let { item -> addMedia(item) } } }
+            discoveryJob = launch(coroutineContextProvider.Main) { discoverMedia() }
         } else {
             val files = filesFlow(url).mapNotNull { findMedia(it) }.toList().toMutableList()
             sort(files)
@@ -202,6 +203,34 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
             parseSubDirectories(files)
         }
         if (url != null ) loading.postValue(false)
+    }
+
+    /**
+     * Keep the dataset in sync with the network discovery.
+     * The same uri can be announced by several sources, like a host reachable through two IPs.
+     * It's shown once and only removed when all of them are gone.
+     */
+    private suspend fun discoverMedia() {
+        val sourcesCount = HashMap<Uri, Int>()
+        browserEventsFlow(null).collect { event ->
+            when (event) {
+                is MediaAdded -> {
+                    val uri = event.media.uri
+                    findMedia(event.media)?.let { item ->
+                        val count = sourcesCount[uri] ?: 0
+                        sourcesCount[uri] = count + 1
+                        if (count == 0) addMedia(item)
+                    }
+                }
+                is MediaRemoved -> sourcesCount[event.uri]?.let { count ->
+                    if (count > 1) sourcesCount[event.uri] = count - 1
+                    else {
+                        sourcesCount.remove(event.uri)
+                        removeMedia(event.uri)
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -245,18 +274,22 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
         loading.postValue(false)
     }
 
+    private fun filesFlow(url: String? = this.url, interact : Boolean = true) = browserEventsFlow(url, interact).mapNotNull { (it as? MediaAdded)?.media }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun filesFlow(url: String? = this.url, interact : Boolean = true) = channelFlow<IMedia> {
+    private fun browserEventsFlow(url: String?, interact : Boolean = true) = channelFlow<BrowserEvent> {
         val listener = object : EventListener {
             override fun onMediaAdded(index: Int, media: IMedia) {
-                if (!isClosedForSend) trySend(media.apply { retain() })
+                if (!isClosedForSend) trySend(MediaAdded(media.apply { retain() }))
             }
 
             override fun onBrowseEnd() {
                 if (!isClosedForSend) close()
             }
 
-            override fun onMediaRemoved(index: Int, media: IMedia) {}
+            override fun onMediaRemoved(index: Int, media: IMedia) {
+                if (!isClosedForSend) trySend(MediaRemoved(media.uri))
+            }
         }
         requestBrowsing(url, listener, interact)
         awaitClose { if (url != null) AppScope.launch(coroutineContextProvider.IO) {
@@ -266,6 +299,11 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
 
     open fun addMedia(media: MediaLibraryItem) {
         getComparator(if (isComparatorAboutFilename())  dataset.value.determineMaxNbOfDigits() else 0)?.let { dataset.add(media, it) } ?: dataset.add(media)
+    }
+
+    private fun removeMedia(uri: Uri) {
+        val position = dataset.value.indexOfFirst { it is MediaWrapper && it.uri == uri && !it.hasStateFlags(MediaLibraryItem.FLAG_FAVORITE) }
+        if (position != -1) dataset.remove(position)
     }
 
     open fun refresh() {
@@ -452,6 +490,10 @@ abstract class BrowserProvider(val context: Context, val dataset: LiveDataset<Me
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <E> SendChannel<E>.post(element: E) = isActive && !isClosedForSend && trySend(element).isSuccess
 }
+
+private sealed class BrowserEvent
+private class MediaAdded(val media: IMedia) : BrowserEvent()
+private class MediaRemoved(val uri: Uri) : BrowserEvent()
 
 private sealed class BrowserAction
 private class Browse(val url: String?) : BrowserAction()
