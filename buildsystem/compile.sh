@@ -283,17 +283,17 @@ if [ "$FORCE_VLC_4" = 1 ]; then
     LIBVLCJNI_TESTED_HASH=a8d53a9151d7e4a9a5dfd0a5eb1cd92669afdc21
     LIBVLCJNI_BRANCH="master"
 else
-    LIBVLCJNI_TESTED_HASH=0b8dc65efb203c86a0476bc337ddd99ecf1c0ef6
-    LIBVLCJNI_BRANCH="libvlcjni-3.x"
+    LIBVLCJNI_TESTED_HASH=506595988773c1aff9a8a46c90b09d760c3ed3b7
+    LIBVLCJNI_BRANCH="my/3.7"
 fi
-LIBVLCJNI_REPOSITORY=https://code.videolan.org/videolan/libvlcjni.git
+LIBVLCJNI_REPOSITORY=https://github.com/treert/vlc-libvlcjni.git
 
 : ${VLC_LIBJNI_PATH:="$(pwd -P)/libvlcjni"}
 
 if [ ! -d "$VLC_LIBJNI_PATH" ] || [ ! -d "$VLC_LIBJNI_PATH/.git" ]; then
     diagnostic "libvlcjni sources: not found, cloning"
     if [ ! -d "$VLC_LIBJNI_PATH" ]; then
-        git clone --single-branch --branch ${LIBVLCJNI_BRANCH} "${LIBVLCJNI_REPOSITORY}"
+        git clone --single-branch --branch ${LIBVLCJNI_BRANCH} "${LIBVLCJNI_REPOSITORY}" libvlcjni
         cd libvlcjni
     else # folder exist with only the artifacts
         cd libvlcjni
